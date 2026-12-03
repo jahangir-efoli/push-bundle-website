@@ -5,7 +5,7 @@
   },
   "eyebrow": "Setup Pantry",
   "title": "設定レシピ",
-  "intro": "Shopify ストアで PushBundle を最大限に活用するための、すぐに使える設定ガイド、ヒント、コピー＆ペーストで使えるソリューション。",
+  "intro": "Shopify ストア向けの業種別バンドルレシピ。最適な商品の組み合わせを見つけ、簡単な設定手順に沿って、バンドルが形になる様子を確認できます。",
   "pageTitleTemplate": "設定レシピ — {n}ページ目",
   "categoryIntroPrefix": "以下に関するレシピ：",
   "ui": {
