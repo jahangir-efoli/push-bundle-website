@@ -10,7 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { MobileNav } from "./mobile-nav";
 import { LocaleSwitcher } from "./locale-switcher";
 import { installUrl, RECIPES_PATH } from "@/lib/site-config";
-import { AttentionDot } from "@/components/ui/attention-dot";
+import { HighlightLabel } from "@/components/ui/highlight-label";
 import { isLocale, localizePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ export function Header({
     { label: dict.nav.features, href: localizePath("/features", locale), bare: "/features" },
     { label: dict.nav.pricing, href: localizePath("/pricing", locale), bare: "/pricing" },
     // Recipe Contents (ticket z8tvbhymz4), labelled "Is it for me?" and
-    // highlighted so it stands out. Takes About us' slot so the bar fits at xl
+    // highlighted (sparkle + brand-gradient text, see HighlightLabel). Takes About us' slot so the bar fits at xl
     // widths — with one more top-level item "Home" ran into the logo.
     { label: dict.nav.setupPantry, href: localizePath(RECIPES_PATH, locale), bare: RECIPES_PATH, highlight: true },
     { label: dict.nav.contact, href: localizePath("/contact-us", locale), bare: "/contact-us" },
@@ -166,11 +166,9 @@ export function Header({
                 "flex shrink-0 items-center whitespace-nowrap text-[15px] transition-colors",
                 item.highlight
                   ? cn(
-                      // A brand pill, so the item catches the eye.
-                      "h-9 gap-1.5 rounded-full px-3 font-semibold ring-1 ring-primary/30",
-                      isActive(item.bare)
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground",
+                      // Same box as the other links; the label carries the highlight.
+                      "h-11 rounded-lg px-2 font-semibold hover:bg-surface-subtle",
+                      isActive(item.bare) && "bg-surface-subtle",
                     )
                   : cn(
                       "h-11 rounded-lg px-2 font-medium",
@@ -180,8 +178,7 @@ export function Header({
                     ),
               )}
             >
-              {item.highlight && <AttentionDot />}
-              {item.label}
+              {item.highlight ? <HighlightLabel>{item.label}</HighlightLabel> : item.label}
             </Link>
           ))}
 
