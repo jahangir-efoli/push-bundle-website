@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { installUrl, RECIPES_PATH } from "@/lib/site-config";
+import { AttentionDot } from "@/components/ui/attention-dot";
 import { buttonStyles } from "@/components/ui/button";
 import { LocaleSwitcher } from "./locale-switcher";
 import { localizePath, type Locale } from "@/i18n/config";
@@ -34,7 +35,7 @@ export function MobileNav({
     { label: dict.nav.home, href: localizePath("/", locale) },
     { label: dict.nav.features, href: localizePath("/features", locale) },
     { label: dict.nav.pricing, href: localizePath("/pricing", locale) },
-    { label: dict.nav.setupPantry, href: localizePath(RECIPES_PATH, locale) },
+    { label: dict.nav.setupPantry, href: localizePath(RECIPES_PATH, locale), highlight: true },
     { label: dict.nav.contact, href: localizePath("/contact-us", locale) },
   ];
   const resourcesNav = [
@@ -143,8 +144,13 @@ export function MobileNav({
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-foreground transition-colors hover:bg-surface-subtle"
+              className={
+                item.highlight
+                  ? "flex min-h-11 items-center gap-2 rounded-lg bg-primary-subtle px-3 font-semibold text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary hover:text-primary-foreground"
+                  : "flex min-h-11 items-center rounded-lg px-3 font-medium text-foreground transition-colors hover:bg-surface-subtle"
+              }
             >
+              {item.highlight && <AttentionDot />}
               {item.label}
             </Link>
           ))}
