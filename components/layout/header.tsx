@@ -10,6 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { MobileNav } from "./mobile-nav";
 import { LocaleSwitcher } from "./locale-switcher";
 import { installUrl, RECIPES_PATH } from "@/lib/site-config";
+import { AttentionDot } from "@/components/ui/attention-dot";
 import { isLocale, localizePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
@@ -60,9 +61,10 @@ export function Header({
     { label: dict.nav.home, href: homeHref, bare: "/" },
     { label: dict.nav.features, href: localizePath("/features", locale), bare: "/features" },
     { label: dict.nav.pricing, href: localizePath("/pricing", locale), bare: "/pricing" },
-    // Recipe Contents (ticket z8tvbhymz4). Takes About us' slot so the bar fits
-    // at xl widths — with one more top-level item "Home" ran into the logo.
-    { label: dict.nav.setupPantry, href: localizePath(RECIPES_PATH, locale), bare: RECIPES_PATH },
+    // Recipe Contents (ticket z8tvbhymz4), labelled "Is it for me?" and
+    // highlighted so it stands out. Takes About us' slot so the bar fits at xl
+    // widths — with one more top-level item "Home" ran into the logo.
+    { label: dict.nav.setupPantry, href: localizePath(RECIPES_PATH, locale), bare: RECIPES_PATH, highlight: true },
     { label: dict.nav.contact, href: localizePath("/contact-us", locale), bare: "/contact-us" },
   ];
   const resourcesNav = [
@@ -154,19 +156,31 @@ export function Header({
           </Link>
         </div>
 
-        <nav aria-label="Main" className="hidden items-center gap-1.5 xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
           {mainNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.bare) ? "page" : undefined}
               className={cn(
-                "flex h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-[15px] font-medium transition-colors",
-                isActive(item.bare)
-                  ? "text-primary"
-                  : "text-foreground hover:bg-surface-subtle",
+                "flex shrink-0 items-center whitespace-nowrap text-[15px] transition-colors",
+                item.highlight
+                  ? cn(
+                      // A brand pill, so the item catches the eye.
+                      "h-9 gap-1.5 rounded-full px-3 font-semibold ring-1 ring-primary/30",
+                      isActive(item.bare)
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground",
+                    )
+                  : cn(
+                      "h-11 rounded-lg px-2 font-medium",
+                      isActive(item.bare)
+                        ? "text-primary"
+                        : "text-foreground hover:bg-surface-subtle",
+                    ),
               )}
             >
+              {item.highlight && <AttentionDot />}
               {item.label}
             </Link>
           ))}
