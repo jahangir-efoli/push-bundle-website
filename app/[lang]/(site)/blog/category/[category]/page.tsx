@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cms } from "@/lib/cms";
 import { getBlogContent } from "@/i18n/content";
 import { BlogListing } from "@/components/blog/blog-listing";
+import { getTermFilters } from "@/components/blog/term-filters";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/seo/structured-data";
 import { localeAlternates, socialCard } from "@/lib/seo/metadata";
@@ -38,10 +39,11 @@ export default async function BlogCategoryPage({ params }: Props) {
   const { lang, category } = await params;
   const locale = toLocale(lang);
 
-  const [content, found, categories] = await Promise.all([
+  const [content, found, categories, termFilters] = await Promise.all([
     getBlogContent(locale),
     getCategory(category, locale),
     cms.listCategories({ locale }),
+    getTermFilters(locale),
   ]);
   if (!found) notFound();
 
@@ -66,6 +68,7 @@ export default async function BlogCategoryPage({ params }: Props) {
         result={result}
         allPosts={all.items}
         categories={categories}
+        termFilters={termFilters}
         activeCategory={category}
         basePath={`/blog/category/${category}`}
         ui={content.ui}

@@ -71,9 +71,15 @@ export const fixtureAdapter: CmsAdapter = {
     page = 1,
     perPage = DEFAULT_PER_PAGE,
     category,
+    industry,
+    topic,
   }: ListPostsParams): Promise<Paginated<Post>> {
+    // The fixtures carry no industries or topics, so either filter yields an
+    // empty list: a filtered archive never gets padded with demo posts.
     const filtered = posts
       .filter((p) => !category || p.category === category)
+      .filter((p) => !industry || p.industries?.some((t) => t.slug === industry))
+      .filter((p) => !topic || p.topics?.some((t) => t.slug === topic))
       .slice()
       .sort(byNewest);
 
@@ -113,6 +119,10 @@ export const fixtureAdapter: CmsAdapter = {
       ...c,
       count: posts.filter((p) => p.category === c.slug).length,
     }));
+  },
+
+  async listPostTerms(): Promise<Category[]> {
+    return [];
   },
 
   // ---- Docs -------------------------------------------------------------

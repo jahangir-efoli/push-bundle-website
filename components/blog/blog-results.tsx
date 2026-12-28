@@ -6,7 +6,7 @@ import { PostCard } from "@/components/blog/post-card";
 import { Pagination } from "@/components/blog/pagination";
 import { AnimateIn } from "@/components/motion/animate-in";
 import { cn } from "@/lib/utils";
-import type { Category, Post } from "@/lib/cms";
+import { POST_TERM_FIELD, type Category, type Post, type PostTermKind } from "@/lib/cms/types";
 
 const pill = (active: boolean) =>
   cn(
@@ -22,12 +22,22 @@ const pill = (active: boolean) =>
  *
  * Category chips are real archive links (crawlable); counts reflect the posts
  * shown on this page. Search filters across ALL posts and hides pagination.
+ *
+ * The industry and topic rows link to archives of their own in the same way, so
+ * one filter applies at a time and the single "All" chip clears it. Unlike the
+ * category chips they list every term in use with its total, not just the ones on
+ * this page: few posts may carry one, and it must stay reachable from page 1.
+ * While searching they narrow to the results. An empty row is left out.
  */
+export type TermFilter = { kind: PostTermKind; terms: Category[]; active?: string };
+
 /** Localized results UI strings (defaults are English). */
 export type BlogResultsUi = {
   searchLabel: string;
   searchPlaceholder: string;
   filterByCategory: string;
+  filterByIndustry: string;
+  filterByTopic: string;
   all: string;
   resultOne: string;
   resultOther: string;
@@ -42,6 +52,8 @@ const DEFAULT_UI: BlogResultsUi = {
   searchLabel: "Search articles",
   searchPlaceholder: "Search articles…",
   filterByCategory: "Filter by category",
+  filterByIndustry: "Filter by industry",
+  filterByTopic: "Filter by topic",
   all: "All",
   resultOne: "result",
   resultOther: "results",
@@ -52,11 +64,14 @@ const DEFAULT_UI: BlogResultsUi = {
   minRead: "min read",
 };
 
+const NO_TERM_FILTERS: TermFilter[] = [];
+
 export function BlogResults({
   pagePosts,
   allPosts,
   categories,
   activeCategory,
+  termFilters = NO_TERM_FILTERS,
   page,
   totalPages,
   basePath,
@@ -67,6 +82,8 @@ export function BlogResults({
   allPosts: Post[];
   categories: Category[];
   activeCategory?: string;
+  /** Industry and topic chip rows (blog only). */
+  termFilters?: TermFilter[];
   page: number;
   totalPages: number;
   basePath: string;
@@ -96,6 +113,27 @@ export function BlogResults({
       .filter((c) => counts.has(c.slug))
       .map((c) => ({ ...c, count: counts.get(c.slug) ?? 0 }));
   }, [results, categories]);
+
+  const termRows = useMemo(
+    () =>
+      termFilters
+        .map(({ kind, terms, active }) => {
+          if (!searching) return { kind, active, chips: terms };
+          const counts = new Map<string, number>();
+          for (const p of results) {
+            for (const t of p[POST_TERM_FIELD[kind]] ?? []) {
+              counts.set(t.slug, (counts.get(t.slug) ?? 0) + 1);
+            }
+          }
+          const chips = terms
+            .filter((t) => counts.has(t.slug))
+            .map((t) => ({ ...t, count: counts.get(t.slug) ?? 0 }));
+          return { kind, active, chips };
+        })
+        .filter((row) => row.chips.length > 0),
+    [results, searching, termFilters],
+  );
+  const filtered = Boolean(activeCategory) || termFilters.some((f) => f.active);
 
   return (
     <div>
@@ -144,8 +182,8 @@ export function BlogResults({
         <nav aria-label="Blog categories" className="mt-4 flex flex-wrap gap-2">
           <Link
             href={sectionPath}
-            aria-current={!activeCategory ? "true" : undefined}
-            className={pill(!activeCategory)}
+            aria-current={!filtered ? "true" : undefined}
+            className={pill(!filtered)}
           >
             {ui.all}
           </Link>
@@ -160,6 +198,27 @@ export function BlogResults({
             </Link>
           ))}
         </nav>
+
+        {termRows.map(({ kind, active, chips }) => {
+          const label = kind === "industry" ? ui.filterByIndustry : ui.filterByTopic;
+          return (
+            <div key={kind} className="mt-5 border-t border-border pt-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
+              <nav aria-label={label} className="mt-4 flex flex-wrap gap-2">
+                {chips.map((t) => (
+                  <Link
+                    key={t.slug}
+                    href={`${sectionPath}/${kind}/${t.slug}`}
+                    aria-current={t.slug === active ? "true" : undefined}
+                    className={pill(t.slug === active)}
+                  >
+                    {t.name} ({t.count})
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          );
+        })}
       </div>
 
       {/* Results */}

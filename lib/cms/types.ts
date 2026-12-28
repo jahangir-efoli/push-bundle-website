@@ -30,6 +30,19 @@ export type Category = {
   count?: number;
 };
 
+/**
+ * The two extra category-style groups on blog posts. Same behaviour as
+ * categories (own list per site, several per post), served at
+ * `/blog/industry/{slug}` and `/blog/topic/{slug}`.
+ */
+export type PostTermKind = "industry" | "topic";
+
+/** The `Post` field each group is stored under. */
+export const POST_TERM_FIELD = {
+  industry: "industries",
+  topic: "topics",
+} as const satisfies Record<PostTermKind, keyof Post>;
+
 /** Blog post (docs/PLAN.md §5.7). */
 export type Post = {
   slug: string;
@@ -41,6 +54,9 @@ export type Post = {
   /** Alt text for the cover image; pages fall back to the title when empty. */
   coverImageAlt?: string;
   category: string;
+  /** Blog posts only — recipes and the fixtures have neither. */
+  industries?: Category[];
+  topics?: Category[];
   tags: string[];
   /** E-E-A-T: posts carry both an author and a reviewer. */
   author: Person;

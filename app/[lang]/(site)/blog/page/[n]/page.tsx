@@ -4,6 +4,7 @@ import { cms } from "@/lib/cms";
 import { getBlogContent } from "@/i18n/content";
 import { socialCard } from "@/lib/seo/metadata";
 import { BlogListing } from "@/components/blog/blog-listing";
+import { getTermFilters } from "@/components/blog/term-filters";
 import { isLocale, type Locale } from "@/i18n/config";
 
 type Props = { params: Promise<{ lang: string; n: string }> };
@@ -33,11 +34,12 @@ export default async function BlogPaginatedPage({ params }: Props) {
   if (page === 1) redirect("/blog");
 
   const locale = toLocale(lang);
-  const [content, result, all, categories] = await Promise.all([
+  const [content, result, all, categories, termFilters] = await Promise.all([
     getBlogContent(locale),
     cms.listPosts({ locale, page }),
     cms.listPosts({ locale, perPage: 100 }),
     cms.listCategories({ locale }),
+    getTermFilters(locale),
   ]);
 
   if (result.items.length === 0) notFound();
@@ -49,6 +51,7 @@ export default async function BlogPaginatedPage({ params }: Props) {
       result={result}
       allPosts={all.items}
       categories={categories}
+      termFilters={termFilters}
       basePath="/blog"
       ui={content.ui}
     />

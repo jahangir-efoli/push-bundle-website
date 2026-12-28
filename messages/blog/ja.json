@@ -12,6 +12,8 @@
     "searchLabel": "記事を検索",
     "searchPlaceholder": "記事を検索…",
     "filterByCategory": "カテゴリーで絞り込む",
+    "filterByIndustry": "業種で絞り込む",
+    "filterByTopic": "トピックで絞り込む",
     "all": "すべて",
     "resultOne": "件の結果",
     "resultOther": "件の結果",

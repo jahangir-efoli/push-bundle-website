@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getBlogContent } from "@/i18n/content";
 import { BlogListing } from "@/components/blog/blog-listing";
+import { getTermFilters } from "@/components/blog/term-filters";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/seo/structured-data";
 
@@ -33,11 +34,12 @@ export default async function BlogPage({
 }) {
   const { lang } = await params;
   const locale = toLocale(lang);
-  const [content, result, all, categories] = await Promise.all([
+  const [content, result, all, categories, termFilters] = await Promise.all([
     getBlogContent(locale),
     cms.listPosts({ locale, page: 1 }),
     cms.listPosts({ locale, perPage: 100 }),
     cms.listCategories({ locale }),
+    getTermFilters(locale),
   ]);
 
   return (
@@ -50,6 +52,7 @@ export default async function BlogPage({
         result={result}
         allPosts={all.items}
         categories={categories}
+        termFilters={termFilters}
         basePath="/blog"
         ui={content.ui}
       />

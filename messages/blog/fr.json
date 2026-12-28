@@ -12,6 +12,8 @@
     "searchLabel": "Rechercher des articles",
     "searchPlaceholder": "Rechercher des articles…",
     "filterByCategory": "Filtrer par catégorie",
+    "filterByIndustry": "Filtrer par secteur",
+    "filterByTopic": "Filtrer par thème",
     "all": "Tous",
     "resultOne": "résultat",
     "resultOther": "résultats",
