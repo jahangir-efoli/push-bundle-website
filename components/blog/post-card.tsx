@@ -62,6 +62,10 @@ export function PostCard({
 }) {
   const categoryName =
     categories.find((c) => c.slug === post.category)?.name ?? post.category;
+  // One of each, like the category: a post in several shows its first.
+  const badges = [categoryName, post.industries?.[0]?.name, post.topics?.[0]?.name].filter(
+    (name): name is string => Boolean(name),
+  );
 
   return (
     <Card
@@ -83,8 +87,15 @@ export function PostCard({
           className="rounded-none transition-transform duration-500 group-hover:scale-[1.04]"
         />
         {/* Solid chips so they stay readable over any cover/gradient. */}
-        <span className="absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary shadow-soft">
-          {categoryName}
+        <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-1.5">
+          {badges.map((name, i) => (
+            <span
+              key={i}
+              className="max-w-full truncate rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary shadow-soft"
+            >
+              {name}
+            </span>
+          ))}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-background">
           {post.readingMinutes} {minReadLabel}
