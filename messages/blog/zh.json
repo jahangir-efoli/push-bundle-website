@@ -12,6 +12,8 @@
     "searchLabel": "搜索文章",
     "searchPlaceholder": "搜索文章…",
     "filterByCategory": "按分类筛选",
+    "filterByIndustry": "按行业筛选",
+    "filterByTopic": "按主题筛选",
     "all": "全部",
     "resultOne": "个结果",
     "resultOther": "个结果",

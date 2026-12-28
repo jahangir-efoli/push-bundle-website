@@ -217,12 +217,18 @@ type ApiPost = {
     image?: unknown;
   };
   categories?: ApiCategory[];
+  /** Blog posts only; absent on recipes and on older CMS versions. */
+  industries?: ApiCategory[];
+  topics?: ApiCategory[];
   tags?: ApiCategory[];
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: unknown;
   isTranslated?: boolean;
 };
+
+const mapTerms = (terms: ApiCategory[] | undefined) =>
+  (terms ?? []).map((t) => ({ slug: t.slug, name: decodeEntities(t.name) }));
 
 export function mapPost(p: ApiPost, locale: Locale): Post {
   return {
@@ -243,6 +249,8 @@ export function mapPost(p: ApiPost, locale: Locale): Post {
     // CMS-provided alt; blank/null falls back to the post title at render.
     coverImageAlt: decodeEntities(p.coverImageAlt).trim() || undefined,
     category: p.categories?.[0]?.slug ?? "uncategorized",
+    industries: mapTerms(p.industries),
+    topics: mapTerms(p.topics),
     tags: (p.tags ?? []).map((t) => t.slug),
     author: {
       name: p.author?.name ?? "PushBundle",
@@ -261,6 +269,11 @@ export function mapPost(p: ApiPost, locale: Locale): Post {
       ogImage: pickImage(p.ogImage),
     },
   };
+}
+
+/** One row of `/api/public/industries` or `/api/public/topics`. */
+export function mapPostTerm(t: ApiCategory & { postCount?: number }) {
+  return { slug: t.slug, name: decodeEntities(t.name), count: t.postCount ?? 0 };
 }
 
 /** Unique categories across a set of posts (the API has no blog-category list). */

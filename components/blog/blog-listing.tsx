@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { BlogResults, type BlogResultsUi } from "@/components/blog/blog-results";
+import { BlogResults, type BlogResultsUi, type TermFilter } from "@/components/blog/blog-results";
 import type { Category, Paginated, Post } from "@/lib/cms";
 
 /**
@@ -17,6 +17,7 @@ export function BlogListing({
   allPosts,
   categories,
   activeCategory,
+  termFilters,
   basePath,
   sectionPath = "/blog",
   ui,
@@ -29,6 +30,8 @@ export function BlogListing({
   allPosts?: Post[];
   categories: Category[];
   activeCategory?: string;
+  /** Industry and topic chip rows (blog only). */
+  termFilters?: TermFilter[];
   basePath: string;
   /** Section root: "/blog" (default) or RECIPES_PATH (Setup Pantry). */
   sectionPath?: string;
@@ -45,6 +48,7 @@ export function BlogListing({
         allPosts={allPosts ?? result.items}
         categories={categories}
         activeCategory={activeCategory}
+        termFilters={termFilters}
         page={result.page}
         totalPages={result.totalPages}
         basePath={basePath}

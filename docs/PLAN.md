@@ -322,6 +322,8 @@ _New-site notes: this is a **legal/static long-form page** (single-column, TOC a
 | `/blog/page/[n]` | Blog pagination | SEO-friendly numbered pages (rel prev/next metadata) |
 | `/blog/[slug]` | Blog post | Author + reviewer, `Article` JSON-LD, breadcrumbs, related |
 | `/blog/category/[category]` | Category archive | 7 categories (paginated) |
+| `/blog/industry/[industry]` | Industry archive | Same as category (paginated); chip row hidden while no post has an industry |
+| `/blog/topic/[topic]` | Topic archive | Same as category (paginated); chip row hidden while no post has a topic |
 | ~~`/blog/[year]/[month]`~~ | Monthly archive | **Not built** — old monthly-archive URLs **301-redirect → `/blog`** (see §8) |
 | `/docs` | Docs home | Categories (Getting Started, Setup Process, …) + search |
 | `/docs/[slug]` | Doc article | `Article`/`TechArticle` JSON-LD, prev/next, sidebar |

@@ -10,6 +10,7 @@ import type {
   Paginated,
   Partner,
   Post,
+  PostTermKind,
   Review,
 } from "./types";
 
@@ -31,6 +32,10 @@ export type ListPostsParams = {
   perPage?: number;
   /** Category slug filter, for /blog/category/[category]. */
   category?: string;
+  /** Industry slug filter, for /blog/industry/[industry]. Blog posts only. */
+  industry?: string;
+  /** Topic slug filter, for /blog/topic/[topic]. Blog posts only. */
+  topic?: string;
 };
 
 export interface CmsAdapter {
@@ -50,6 +55,11 @@ export interface CmsAdapter {
     limit?: number;
   }): Promise<Post[]>;
   listCategories(params: { locale: Locale }): Promise<Category[]>;
+  /**
+   * Industries or topics with at least one published post, in CMS order, each
+   * with its total `count`. Empty when there are none.
+   */
+  listPostTerms(params: { locale: Locale; kind: PostTermKind }): Promise<Category[]>;
 
   // ---- Recipe Contents ("Setup Pantry", served at RECIPES_PATH) -----------
   // The CMS's second blog-style stream: same shape and behaviour as posts,

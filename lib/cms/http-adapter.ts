@@ -13,6 +13,7 @@ import type {
   Post,
   Review,
 } from "./types";
+import { POST_TERM_FIELD } from "./types";
 import { cmsFetch } from "./http/client";
 import {
   categoriesFromPosts,
@@ -23,6 +24,7 @@ import {
   mapFaqs,
   mapPartner,
   mapPost,
+  mapPostTerm,
   mapReview,
 } from "./http/mappers";
 import { fixtureAdapter, DEFAULT_PER_PAGE } from "./fixture-adapter";
@@ -143,19 +145,28 @@ function refsFromPerLocale(
 
 export const httpAdapter: CmsAdapter = {
   // ---- Blog ---------------------------------------------------------------
-  async listPosts({ locale, page = 1, perPage = DEFAULT_PER_PAGE, category }: ListPostsParams) {
+  async listPosts({
+    locale,
+    page = 1,
+    perPage = DEFAULT_PER_PAGE,
+    category,
+    industry,
+    topic,
+  }: ListPostsParams) {
+    const fallback = () =>
+      fixtureAdapter.listPosts({ locale, page, perPage, category, industry, topic });
     try {
       const raw = await cmsFetch<unknown>("/api/public/posts", {
         page,
         limit: perPage,
         category,
+        industry,
+        topic,
         locale: apiLocale(locale),
       });
       const { items: rawPosts, total, totalPages, page: gotPage, limit } =
         readListEnvelope(raw, "posts");
-      if (!rawPosts.length) {
-        return fixtureAdapter.listPosts({ locale, page, perPage, category });
-      }
+      if (!rawPosts.length) return fallback();
       const resolvedTotal = total ?? rawPosts.length;
       const resolvedPerPage = limit ?? perPage;
       return {
@@ -169,7 +180,7 @@ export const httpAdapter: CmsAdapter = {
           totalPages ?? Math.max(1, Math.ceil(resolvedTotal / resolvedPerPage)),
       } satisfies Paginated<Post>;
     } catch {
-      return fixtureAdapter.listPosts({ locale, page, perPage, category });
+      return fallback();
     }
   },
 
@@ -231,6 +242,20 @@ export const httpAdapter: CmsAdapter = {
       return categoriesFromPosts(items as Parameters<typeof categoriesFromPosts>[0]);
     } catch {
       return fixtureAdapter.listCategories({ locale });
+    }
+  },
+
+  async listPostTerms({ kind }): Promise<Category[]> {
+    // Its own endpoint, in the order arranged in the CMS. A term with nothing
+    // published is dropped, so it never becomes an empty archive.
+    const key = POST_TERM_FIELD[kind];
+    try {
+      const { items } = readListEnvelope(await cmsFetch<unknown>(`/api/public/${key}`), key);
+      return items
+        .map((t) => mapPostTerm(t as Parameters<typeof mapPostTerm>[0]))
+        .filter((t) => t.count > 0);
+    } catch {
+      return [];
     }
   },
 
@@ -498,7 +523,7 @@ export const httpAdapter: CmsAdapter = {
     try {
       // Posts + docs across EVERY locale so each URL is listed only in the locales
       // it's really translated in (a fallback would be a non-canonical duplicate).
-      const [perLocalePosts, perLocaleDocs, categories] = await Promise.all([
+      const [perLocalePosts, perLocaleDocs, categories, industries, topics] = await Promise.all([
         Promise.all(
           locales.map(async (l): Promise<readonly [Locale, Translatable[]]> => {
             try {
@@ -541,6 +566,8 @@ export const httpAdapter: CmsAdapter = {
           }),
         ),
         this.listCategories({ locale }),
+        this.listPostTerms({ locale, kind: "industry" }),
+        this.listPostTerms({ locale, kind: "topic" }),
       ]);
 
       // Client stories, translation-aware like posts/docs. A separate await so a
@@ -606,6 +633,8 @@ export const httpAdapter: CmsAdapter = {
       ];
       // Blog category archives are localized list pages → all locales (default).
       for (const c of categories) refs.push({ path: `/blog/category/${c.slug}`, updatedAt: "" });
+      for (const t of industries) refs.push({ path: `/blog/industry/${t.slug}`, updatedAt: "" });
+      for (const t of topics) refs.push({ path: `/blog/topic/${t.slug}`, updatedAt: "" });
       for (const c of recipeCategories) {
         refs.push({ path: `${RECIPES_PATH}/category/${c.slug}`, updatedAt: "" });
       }
