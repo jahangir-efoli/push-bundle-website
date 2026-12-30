@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   // trailing-slash normalization emits a 308; we want a 301, so we disable the
   // core redirect here and issue our own 301 in `proxy.ts`.
   skipTrailingSlashRedirect: true,
+  // When this version was built: the sitemap's date for the site's own pages.
+  env: { SITE_BUILT_AT: new Date().toISOString() },
   images: {
     // Text-heavy UI mockups (hero slider) need sharp output: prefer AVIF, fall
     // back to WebP, then the source. q90 keeps small type legible; Next 16
