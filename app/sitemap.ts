@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { cms, DEFAULT_LOCALE } from "@/lib/cms";
 import { listLandingPages } from "@/lib/cms/landing";
 import { SITE_URL } from "@/lib/seo/site";
@@ -17,9 +18,12 @@ import { locales, localizePath, type Locale } from "@/i18n/config";
  * docs, or a blog post's real translated locales) expand to only those, so a
  * localized fallback URL — which canonicals back to English — is never listed.
  * Live CMS content is pulled in (fetch tag "cms" → busted by /api/revalidate); a
- * CMS blip falls back to the static routes. `revalidate` keeps a bad generation short.
+ * CMS blip falls back to the static routes.
+ *
+ * Built on request (`connection()`): Vercel serves a prerendered sitemap.xml as a
+ * fixed file until the next deploy, whatever `revalidate` says, so new CMS content
+ * would be missing from it. The CMS answers themselves are still cached.
  */
-export const revalidate = 900;
 
 const STATIC_PATHS: Array<{
   path: string;
@@ -48,7 +52,9 @@ function absUrl(barePath: string, locale: (typeof locales)[number]): string {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  await connection();
+  // The site's own pages change only with a deploy (set in next.config.ts).
+  const builtAt = new Date(process.env.SITE_BUILT_AT ?? Date.now());
 
   const entries: Array<{
     path: string;
@@ -59,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     locales?: Locale[];
   }> = STATIC_PATHS.map((p) => ({
     path: p.path,
-    lastModified: now,
+    lastModified: builtAt,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
   }));
@@ -69,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const ref of refs) {
       entries.push({
         path: ref.path,
-        lastModified: ref.updatedAt ? new Date(ref.updatedAt) : now,
+        lastModified: ref.updatedAt ? new Date(ref.updatedAt) : builtAt,
         changeFrequency: "monthly",
         priority: 0.5,
         locales: ref.locales,
@@ -85,7 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (p.noIndex || !p.slug) continue;
       entries.push({
         path: `/${p.slug}`,
-        lastModified: new Date(p.updatedAt ?? p.publishedAt ?? now),
+        lastModified: new Date(p.updatedAt ?? p.publishedAt ?? builtAt),
         changeFrequency: "weekly",
         priority: 0.6,
         locales: ["en"],
